@@ -14,9 +14,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "In Loving Memory of Chizoma Amole",
-  description: "A memorial tribute to Chizoma Amole - Forever in our hearts. Share your memories and tributes.",
-  keywords: ["memorial", "tribute", "Chizoma Amole", "remembrance"],
+  title: "Celebrating the Life of Chizoma Amole (Nee Okereafor)",
+  description: "A memorial tribute to Chizoma Amole (Nee Okereafor) — May 8, 1985 – April 28, 2026. Forever in our hearts. Share your memories and tributes.",
+  keywords: ["memorial", "tribute", "Chizoma Amole", "Chizoma Amole Nee Okereafor", "remembrance"],
   icons: {
     icon: "/memorial-candle.png",
   },

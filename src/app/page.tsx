@@ -19,6 +19,8 @@ import {
   ArrowUp,
   Flower2,
   Sparkles,
+  Sun,
+  Moon,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -134,6 +136,9 @@ export default function MemorialPage() {
             <Flower2 className="h-6 w-6 text-rose-500" />
             <span className="font-serif text-lg font-semibold tracking-wide">
               Chizoma Amole
+            </span>
+            <span className="hidden sm:inline text-xs text-muted-foreground font-serif italic">
+              (Nee Okereafor)
             </span>
           </div>
 
@@ -279,7 +284,7 @@ export default function MemorialPage() {
             <Flower2 className="h-4 w-4 text-rose-400" />
           </div>
           <p className="text-xs text-muted-foreground">
-            In Loving Memory of Chizoma Amole &middot; Forever in Our Hearts
+            In Loving Memory of Chizoma Amole (Nee Okereafor) &middot; May 8, 1985 – April 28, 2026 &middot; Forever in Our Hearts
           </p>
         </div>
       </footer>
@@ -404,13 +409,35 @@ function HeroSection() {
           <Flower2 className="h-12 w-12 text-rose-300 mx-auto mb-6" />
         </motion.div>
 
+        {/* Portrait */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.8, delay: 0.3 }}
+          className="mb-8"
+        >
+          <div className="relative w-48 h-48 md:w-56 md:h-56 mx-auto">
+            <div className="absolute inset-0 rounded-full bg-gradient-to-br from-rose-300/30 via-amber-200/20 to-rose-400/30 blur-md" />
+            <div className="relative w-full h-full rounded-full overflow-hidden border-4 border-white/30 shadow-2xl">
+              <img
+                src="/chizoma-portrait-formal.jpeg"
+                alt="Chizoma Amole"
+                className="w-full h-full object-cover object-top"
+              />
+            </div>
+            <div className="absolute -bottom-1 left-1/2 -translate-x-1/2">
+              <Flower2 className="h-6 w-6 text-rose-300 drop-shadow-lg" />
+            </div>
+          </div>
+        </motion.div>
+
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.4 }}
+          transition={{ duration: 0.8, delay: 0.5 }}
         >
           <p className="text-rose-200 text-sm uppercase tracking-[0.3em] mb-4 font-medium">
-            In Loving Memory
+            Celebrating the Life of
           </p>
         </motion.div>
 
@@ -418,10 +445,19 @@ function HeroSection() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.6 }}
-          className="font-serif text-5xl md:text-7xl font-bold text-white mb-6 tracking-tight"
+          className="font-serif text-5xl md:text-7xl font-bold text-white mb-2 tracking-tight"
         >
           Chizoma Amole
         </motion.h1>
+
+        <motion.p
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.7 }}
+          className="text-white/60 font-serif italic text-lg mb-4"
+        >
+          (Nee Okereafor)
+        </motion.p>
 
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -434,8 +470,8 @@ function HeroSection() {
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 1.0 }}
-          className="text-white/80 text-lg md:text-xl font-serif italic max-w-2xl mx-auto mb-8"
+          transition={{ duration: 0.8, delay: 0.9 }}
+          className="text-white/80 text-lg md:text-xl font-serif italic max-w-2xl mx-auto mb-6"
         >
           &ldquo;A beautiful soul who touched the lives of many. Her light will forever shine in our hearts.&rdquo;
         </motion.p>
@@ -443,7 +479,25 @@ function HeroSection() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 1.0 }}
+          className="flex items-center justify-center gap-4 text-white/70 text-sm"
+        >
+          <div className="flex items-center gap-1.5">
+            <Sun className="h-4 w-4 text-rose-300" />
+            <span>May 8, 1985</span>
+          </div>
+          <Separator className="w-8 bg-white/20" />
+          <div className="flex items-center gap-1.5">
+            <Moon className="h-4 w-4 text-rose-300" />
+            <span>April 28, 2026</span>
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 1.2 }}
+          className="mt-6"
         >
           <Button
             variant="outline"
@@ -481,12 +535,19 @@ function AboutSection() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
+            className="relative"
           >
-            <img
-              src="/memorial-candle.png"
-              alt="Memorial candle"
-              className="rounded-2xl shadow-2xl w-full max-w-sm mx-auto"
-            />
+            <div className="relative w-full max-w-sm mx-auto aspect-[3/4] rounded-2xl overflow-hidden shadow-2xl">
+              <img
+                src="/chizoma-portrait-smile.jpeg"
+                alt="Chizoma Amole smiling"
+                className="w-full h-full object-cover object-top"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
+            </div>
+            {/* Decorative frame */}
+            <div className="absolute -top-3 -left-3 w-16 h-16 border-t-2 border-l-2 border-rose-300/40 rounded-tl-2xl" />
+            <div className="absolute -bottom-3 -right-3 w-16 h-16 border-b-2 border-r-2 border-rose-300/40 rounded-br-2xl" />
           </motion.div>
 
           <motion.div
@@ -503,6 +564,18 @@ function AboutSection() {
               <h2 className="font-serif text-3xl md:text-4xl font-bold">
                 Chizoma Amole
               </h2>
+              <p className="text-muted-foreground font-serif italic text-sm mt-1">
+                (Nee Okereafor)
+              </p>
+            </div>
+
+            {/* Dates */}
+            <div className="flex items-center gap-3 py-3 px-4 bg-muted/50 rounded-lg">
+              <Sun className="h-4 w-4 text-rose-400 flex-shrink-0" />
+              <span className="text-sm">May 8, 1985</span>
+              <Separator orientation="vertical" className="h-4" />
+              <Moon className="h-4 w-4 text-rose-400 flex-shrink-0" />
+              <span className="text-sm">April 28, 2026</span>
             </div>
 
             <div className="space-y-4 text-muted-foreground leading-relaxed">
@@ -512,14 +585,14 @@ function AboutSection() {
                 darkest of days, and her laughter was a melody that will echo in our memories forever.
               </p>
               <p>
-                She was a devoted daughter, a loyal friend, and an inspiration to all who knew her. 
+                She was a devoted wife, mother, daughter, sister, and friend — an inspiration to all who knew her. 
                 Chizoma&apos;s spirit of generosity knew no bounds — she gave freely of her time, her love, 
                 and her talents to anyone in need.
               </p>
               <p>
-                Though she has left this world, her legacy of love endures. This memorial stands as a 
-                testament to the impact she made on all our lives, and as a place where we can come 
-                together to remember, to grieve, and to celebrate the beautiful person she was.
+                Though she has left this world, her legacy of love endures in the hearts of her family and friends. 
+                This memorial stands as a testament to the impact she made on all our lives, and as a place 
+                where we can come together to remember, to grieve, and to celebrate the beautiful person she was.
               </p>
             </div>
 

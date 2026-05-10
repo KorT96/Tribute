@@ -845,7 +845,6 @@ const galleryImages = [
   { src: '/gallery-2.jpeg', alt: 'Chizorma Amole' },
   { src: '/gallery-3.jpeg', alt: 'Chizorma Amole' },
   { src: '/gallery-4.jpeg', alt: 'Chizorma Amole' },
-  { src: '/chizorma-portrait-formal.jpeg', alt: 'Chizorma Amole' },
   { src: '/chizoma-portrait-smile.jpeg', alt: 'Chizorma Amole smiling' },
   { src: '/chizorma-family.jpeg', alt: 'Chizorma Amole with family' },
 ]

@@ -435,7 +435,7 @@ function HeroSection({ onShareTribute }: { onShareTribute: () => void }) {
             <div className="absolute inset-0 rounded-full bg-gradient-to-br from-rose-300/30 via-amber-200/20 to-rose-400/30 blur-md" />
             <div className="relative w-full h-full rounded-full overflow-hidden border-4 border-white/30 shadow-2xl">
               <img
-                src="/chizoma-portrait-formal.jpeg"
+                src="/chizorma-hero.jpeg"
                 alt="Chizorma Amole"
                 className="w-full h-full object-cover object-top"
               />

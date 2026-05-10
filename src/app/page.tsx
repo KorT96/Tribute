@@ -393,6 +393,7 @@ function MemorialView({ onShareTribute }: { onShareTribute: () => void }) {
     <div>
       <HeroSection onShareTribute={onShareTribute} />
       <AboutSection />
+      <GallerySection />
       <TributesSection />
       <FamilyTributeSection />
     </div>
@@ -833,6 +834,165 @@ function TributeFormPage({ onBack }: { onBack: () => void }) {
             </motion.div>
           </motion.div>
         )}
+      </div>
+    </section>
+  )
+}
+
+// ==================== GALLERY SECTION ====================
+const galleryImages = [
+  { src: '/gallery-1.jpeg', alt: 'Chizorma Amole' },
+  { src: '/gallery-2.jpeg', alt: 'Chizorma Amole' },
+  { src: '/gallery-3.jpeg', alt: 'Chizorma Amole' },
+  { src: '/gallery-4.jpeg', alt: 'Chizorma Amole' },
+  { src: '/chizorma-portrait-formal.jpeg', alt: 'Chizorma Amole' },
+  { src: '/chizoma-portrait-smile.jpeg', alt: 'Chizorma Amole smiling' },
+  { src: '/chizorma-family.jpeg', alt: 'Chizorma Amole with family' },
+]
+
+function GallerySection() {
+  const [currentIndex, setCurrentIndex] = useState(0)
+  const [direction, setDirection] = useState(0)
+  const touchStartX = useRef(0)
+  const touchEndX = useRef(0)
+
+  const goToPrev = () => {
+    setDirection(-1)
+    setCurrentIndex((prev) => (prev === 0 ? galleryImages.length - 1 : prev - 1))
+  }
+
+  const goToNext = () => {
+    setDirection(1)
+    setCurrentIndex((prev) => (prev === galleryImages.length - 1 ? 0 : prev + 1))
+  }
+
+  // Auto-slide every 5 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setDirection(1)
+      setCurrentIndex((prev) => (prev === galleryImages.length - 1 ? 0 : prev + 1))
+    }, 5000)
+    return () => clearInterval(interval)
+  }, [])
+
+  const slideVariants = {
+    enter: (dir: number) => ({
+      x: dir > 0 ? 600 : -600,
+      opacity: 0,
+      scale: 0.95,
+    }),
+    center: {
+      x: 0,
+      opacity: 1,
+      scale: 1,
+    },
+    exit: (dir: number) => ({
+      x: dir > 0 ? -600 : 600,
+      opacity: 0,
+      scale: 0.95,
+    }),
+  }
+
+  return (
+    <section className="py-16 md:py-24 bg-background">
+      <div className="max-w-5xl mx-auto px-4">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          className="text-center mb-12"
+        >
+          <p className="text-rose-500 text-sm uppercase tracking-[0.2em] font-medium mb-2">
+            Cherished Moments
+          </p>
+          <h2 className="font-serif text-3xl md:text-4xl font-bold mb-3">
+            Photo Gallery
+          </h2>
+          <p className="text-muted-foreground max-w-md mx-auto">
+            A collection of beautiful memories captured through the years.
+          </p>
+        </motion.div>
+
+        <div className="relative">
+          {/* Slider Container */}
+          <div
+            className="overflow-hidden relative rounded-2xl max-w-3xl mx-auto aspect-[4/3]"
+            onTouchStart={(e) => { touchStartX.current = e.touches[0].clientX }}
+            onTouchMove={(e) => { touchEndX.current = e.touches[0].clientX }}
+            onTouchEnd={() => {
+              const diff = touchStartX.current - touchEndX.current
+              if (Math.abs(diff) > 50) {
+                if (diff > 0) goToNext()
+                else goToPrev()
+              }
+            }}
+          >
+            <AnimatePresence initial={false} custom={direction} mode="wait">
+              <motion.div
+                key={currentIndex}
+                custom={direction}
+                variants={slideVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.5, ease: 'easeInOut' }}
+                className="absolute inset-0"
+              >
+                <img
+                  src={galleryImages[currentIndex].src}
+                  alt={galleryImages[currentIndex].alt}
+                  className="w-full h-full object-cover rounded-2xl shadow-xl"
+                />
+              </motion.div>
+            </AnimatePresence>
+
+            {/* Subtle gradient overlay at bottom for text readability */}
+            <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-black/30 to-transparent rounded-b-2xl pointer-events-none" />
+          </div>
+
+          {/* Navigation Arrows */}
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={goToPrev}
+            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-2 md:-translate-x-8 rounded-full bg-white/90 shadow-lg border-rose-100 hover:bg-rose-50 z-10 h-11 w-11"
+          >
+            <ChevronLeft className="h-5 w-5 text-rose-500" />
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={goToNext}
+            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-2 md:translate-x-8 rounded-full bg-white/90 shadow-lg border-rose-100 hover:bg-rose-50 z-10 h-11 w-11"
+          >
+            <ChevronRight className="h-5 w-5 text-rose-500" />
+          </Button>
+
+          {/* Dots Indicator */}
+          <div className="flex items-center justify-center gap-2 mt-6">
+            {galleryImages.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => {
+                  setDirection(index > currentIndex ? 1 : -1)
+                  setCurrentIndex(index)
+                }}
+                className={`h-2.5 rounded-full transition-all duration-300 ${
+                  index === currentIndex
+                    ? 'bg-rose-500 w-6'
+                    : 'bg-rose-200 hover:bg-rose-300 w-2.5'
+                }`}
+                aria-label={`Go to photo ${index + 1}`}
+              />
+            ))}
+          </div>
+
+          {/* Counter */}
+          <p className="text-center text-xs text-muted-foreground/60 mt-3">
+            {currentIndex + 1} of {galleryImages.length}
+          </p>
+        </div>
       </div>
     </section>
   )

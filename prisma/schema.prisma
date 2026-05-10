@@ -21,7 +21,6 @@ model Admin {
 model Tribute {
   id          String   @id @default(cuid())
   name        String
-  relationship String?
   message     String
   status      String   @default("PENDING") // PENDING, APPROVED, REJECTED
   createdAt   DateTime @default(now())

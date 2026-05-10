@@ -25,20 +25,17 @@ async function seed() {
       data: [
         {
           name: 'Adaeze Okonkwo',
-          relationship: 'Childhood Friend',
-          message: 'Chizoma was the kind of person who lit up every room she walked into. Her laughter was contagious, and her kindness knew no bounds. I will forever cherish the memories of our childhood adventures. Rest in peace, my dear friend.',
+          message: 'Chizorma was the kind of person who lit up every room she walked into. Her laughter was contagious, and her kindness knew no bounds. I will forever cherish the memories of our childhood adventures. Rest in peace, my dear friend.',
           status: 'APPROVED',
         },
         {
           name: 'Emeka Nwosu',
-          relationship: 'Colleague',
-          message: 'Working with Chizoma was a blessing. She was not just a colleague but a mentor and a friend. Her dedication to excellence and her warm spirit inspired everyone around her. She will be deeply missed.',
+          message: 'Working with Chizorma was a blessing. She was not just a colleague but a mentor and a friend. Her dedication to excellence and her warm spirit inspired everyone around her. She will be deeply missed.',
           status: 'APPROVED',
         },
         {
           name: 'Mrs. Ifeoma Chukwu',
-          relationship: 'Neighbor',
-          message: 'Chizoma was the most caring neighbor anyone could ask for. She always checked on everyone and never hesitated to lend a helping hand. Her spirit of generosity will never be forgotten.',
+          message: 'Chizorma was the most caring neighbor anyone could ask for. She always checked on everyone and never hesitated to lend a helping hand. Her spirit of generosity will never be forgotten.',
           status: 'APPROVED',
         },
       ]

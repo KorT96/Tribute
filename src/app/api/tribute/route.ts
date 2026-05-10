@@ -22,7 +22,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { name, relationship, message } = body
+    const { name, message } = body
 
     if (!name || !message) {
       return NextResponse.json(
@@ -41,7 +41,6 @@ export async function POST(request: NextRequest) {
     const tribute = await db.tribute.create({
       data: {
         name: name.trim(),
-        relationship: relationship?.trim() || null,
         message: message.trim(),
         status: 'PENDING',
       },

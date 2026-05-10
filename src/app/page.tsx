@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Heart,
@@ -9,6 +9,8 @@ import {
   LogIn,
   LogOut,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Send,
   Clock,
   CheckCircle2,
@@ -17,6 +19,7 @@ import {
   Menu,
   X,
   ArrowUp,
+  ArrowLeft,
   Flower2,
   Sparkles,
   Sun,
@@ -44,7 +47,6 @@ import { format } from 'date-fns'
 interface Tribute {
   id: string
   name: string
-  relationship: string | null
   message: string
   status: string
   createdAt: string
@@ -64,7 +66,7 @@ interface AdminInfo {
 
 // ==================== MAIN APP ====================
 export default function MemorialPage() {
-  const [currentView, setCurrentView] = useState<'memorial' | 'admin'>('memorial')
+  const [currentView, setCurrentView] = useState<'memorial' | 'admin' | 'tribute-form'>('memorial')
   const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(false)
   const [adminInfo, setAdminInfo] = useState<AdminInfo | null>(null)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -135,7 +137,7 @@ export default function MemorialPage() {
           <div className="flex items-center gap-2">
             <Flower2 className="h-6 w-6 text-rose-500" />
             <span className="font-serif text-lg font-semibold tracking-wide">
-              Chizoma Amole
+              Chizorma Amole
             </span>
             <span className="hidden sm:inline text-xs text-muted-foreground font-serif italic">
               (Nee Okereafor)
@@ -246,7 +248,7 @@ export default function MemorialPage() {
       {/* Main Content */}
       <main className="flex-1">
         <AnimatePresence mode="wait">
-          {currentView === 'memorial' ? (
+          {currentView === 'memorial' && (
             <motion.div
               key="memorial"
               initial={{ opacity: 0 }}
@@ -254,9 +256,21 @@ export default function MemorialPage() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3 }}
             >
-              <MemorialView />
+              <MemorialView onShareTribute={() => setCurrentView('tribute-form')} />
             </motion.div>
-          ) : (
+          )}
+          {currentView === 'tribute-form' && (
+            <motion.div
+              key="tribute-form"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
+            >
+              <TributeFormPage onBack={() => setCurrentView('memorial')} />
+            </motion.div>
+          )}
+          {currentView === 'admin' && (
             <motion.div
               key="admin"
               initial={{ opacity: 0 }}
@@ -284,7 +298,7 @@ export default function MemorialPage() {
             <Flower2 className="h-4 w-4 text-rose-400" />
           </div>
           <p className="text-xs text-muted-foreground">
-            In Loving Memory of Chizoma Amole (Nee Okereafor) &middot; May 8, 1985 – April 28, 2026 &middot; Forever in Our Hearts
+            In Loving Memory of Chizorma Amole (Nee Okereafor) &middot; May 8, 1985 – April 28, 2026 &middot; Forever in Our Hearts
           </p>
         </div>
       </footer>
@@ -374,19 +388,19 @@ function AdminLoginDialog({ onLogin, onMobileClose }: { onLogin: (u: string, p: 
 }
 
 // ==================== MEMORIAL VIEW ====================
-function MemorialView() {
+function MemorialView({ onShareTribute }: { onShareTribute: () => void }) {
   return (
     <div>
-      <HeroSection />
+      <HeroSection onShareTribute={onShareTribute} />
       <AboutSection />
-      <TributeFormSection />
       <TributesSection />
+      <FamilyTributeSection />
     </div>
   )
 }
 
 // ==================== HERO SECTION ====================
-function HeroSection() {
+function HeroSection({ onShareTribute }: { onShareTribute: () => void }) {
   return (
     <section className="relative overflow-hidden">
       {/* Background Image with Overlay */}
@@ -421,7 +435,7 @@ function HeroSection() {
             <div className="relative w-full h-full rounded-full overflow-hidden border-4 border-white/30 shadow-2xl">
               <img
                 src="/chizoma-portrait-formal.jpeg"
-                alt="Chizoma Amole"
+                alt="Chizorma Amole"
                 className="w-full h-full object-cover object-top"
               />
             </div>
@@ -437,7 +451,7 @@ function HeroSection() {
           transition={{ duration: 0.8, delay: 0.5 }}
         >
           <p className="text-rose-200 text-sm uppercase tracking-[0.3em] mb-4 font-medium">
-            Celebrating the Life of
+            Gone to be with God
           </p>
         </motion.div>
 
@@ -447,7 +461,7 @@ function HeroSection() {
           transition={{ duration: 0.8, delay: 0.6 }}
           className="font-serif text-5xl md:text-7xl font-bold text-white mb-2 tracking-tight"
         >
-          Chizoma Amole
+          Chizorma Amole
         </motion.h1>
 
         <motion.p
@@ -497,16 +511,14 @@ function HeroSection() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 1.2 }}
-          className="mt-6"
+          className="mt-8"
         >
           <Button
-            variant="outline"
-            className="text-white border-white/30 hover:bg-white/10"
-            onClick={() => {
-              document.getElementById('tribute-form')?.scrollIntoView({ behavior: 'smooth' })
-            }}
+            size="lg"
+            className="bg-rose-500 hover:bg-rose-600 text-white shadow-lg shadow-rose-500/30 px-8 py-6 text-base font-semibold rounded-full"
+            onClick={onShareTribute}
           >
-            <MessageSquare className="h-4 w-4 mr-2" />
+            <MessageSquare className="h-5 w-5 mr-2" />
             Share a Tribute
           </Button>
         </motion.div>
@@ -540,7 +552,7 @@ function AboutSection() {
             <div className="relative w-full max-w-sm mx-auto aspect-[3/4] rounded-2xl overflow-hidden shadow-2xl">
               <img
                 src="/chizoma-portrait-smile.jpeg"
-                alt="Chizoma Amole smiling"
+                alt="Chizorma Amole smiling"
                 className="w-full h-full object-cover object-top"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
@@ -559,10 +571,10 @@ function AboutSection() {
           >
             <div>
               <p className="text-rose-500 text-sm uppercase tracking-[0.2em] font-medium mb-2">
-                Remembering
+                Biography
               </p>
               <h2 className="font-serif text-3xl md:text-4xl font-bold">
-                Chizoma Amole
+                Chizorma Amole
               </h2>
               <p className="text-muted-foreground font-serif italic text-sm mt-1">
                 (Nee Okereafor)
@@ -580,19 +592,45 @@ function AboutSection() {
 
             <div className="space-y-4 text-muted-foreground leading-relaxed">
               <p>
-                Chizoma was a beacon of love, kindness, and grace. She lived her life with an open heart, 
-                touching everyone she met with her warmth and compassion. Her smile could brighten the 
-                darkest of days, and her laughter was a melody that will echo in our memories forever.
+                With profound sadness, we announce the passing away of our beloved sister, Chizorma Amole, 
+                who left us on the 28th of April, 2026, at the age of 40.
               </p>
               <p>
-                She was a devoted wife, mother, daughter, sister, and friend — an inspiration to all who knew her. 
-                Chizoma&apos;s spirit of generosity knew no bounds — she gave freely of her time, her love, 
-                and her talents to anyone in need.
+                Chizorma originated from Ngor-Okpala in Imo state, Nigeria, she was born on the 8th of May, 1985, 
+                in the city of Lagos, Nigeria, as the first daughter to Mr. and Mrs. Aloysius Okereafor.
               </p>
               <p>
-                Though she has left this world, her legacy of love endures in the hearts of her family and friends. 
-                This memorial stands as a testament to the impact she made on all our lives, and as a place 
-                where we can come together to remember, to grieve, and to celebrate the beautiful person she was.
+                From the beginning, Chizorma was a radiant light in our lives, constantly bringing joy and smiles 
+                to everyone around her. Her warm and vibrant personality touched the hearts of many, leaving a 
+                lasting impact wherever she went.
+              </p>
+              <p>
+                Chizorma&apos;s educational journey began in Nigeria, where she attended Loral nursery and primary school 
+                before proceeding to attend Command secondary school from 2002 to 2008. After her secondary education, 
+                she earned a Bsc from Nnamdi Azikiwe University. She worked at Jumia, a multi International company 
+                where she served as a Marketing and Sales manager. In 2014, she relocated to the United Kingdom where 
+                she pursued and earned a Master&apos;s degree (MSc) in her chosen field. Chizorma then moved to the 
+                United State of America in search of a greener pasture.
+              </p>
+              <p>
+                Chizorma&apos;s greatest pride and joy was her family, and she cherished every moment spent with her 
+                devoted husband Mr Sunday Amole. She was an intentional mother to two wonderful boys Jayden Ayomide 
+                Amole and Joel Olalekan Amole, A devoted sister, a daughter and a friend who brought light and 
+                laughter into our lives.
+              </p>
+              <p>
+                Chizorma would always make you laugh even in your worst days. Her laughter was infectious, and her 
+                kindness knew no bounds, leaving a lasting impression on all who had the privilege of knowing her. 
+                She loved watching basketball and always in high spirits. She would always like to chat about 
+                basketball game scores to everyone who desires.
+              </p>
+              <p>
+                Though she is no longer with us, her memory remains forever in our hearts. As we gather to honor 
+                Chizorma&apos;s life and legacy, let us celebrate the profound impact she made in our lives and the 
+                countless memories that will forever be engraved in our hearts.
+              </p>
+              <p className="font-serif italic text-foreground/80">
+                Chizorma, you will forever be missed, and we will forever cherish the memories we shared with you.
               </p>
             </div>
 
@@ -609,17 +647,17 @@ function AboutSection() {
   )
 }
 
-// ==================== TRIBUTE FORM SECTION ====================
-function TributeFormSection() {
+// ==================== TRIBUTE FORM PAGE ====================
+function TributeFormPage({ onBack }: { onBack: () => void }) {
   const [name, setName] = useState('')
-  const [relationship, setRelationship] = useState('')
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!name.trim() || !message.trim()) {
-      toast.error('Please fill in your name and message')
+      toast.error('Please fill in your name and tribute')
       return
     }
 
@@ -630,17 +668,14 @@ function TributeFormSection() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: name.trim(),
-          relationship: relationship.trim(),
           message: message.trim(),
         }),
       })
       const data = await res.json()
 
       if (res.ok) {
+        setSubmitted(true)
         toast.success('Your tribute has been submitted for review. Thank you for sharing your memory.')
-        setName('')
-        setRelationship('')
-        setMessage('')
       } else {
         toast.error(data.error || 'Failed to submit tribute')
       }
@@ -652,94 +687,152 @@ function TributeFormSection() {
   }
 
   return (
-    <section id="tribute-form" className="py-16 md:py-24 bg-muted/30">
-      <div className="max-w-2xl mx-auto px-4">
+    <section className="relative min-h-[calc(100vh-120px)] flex items-center justify-center overflow-hidden">
+      {/* Faint background image */}
+      <div className="absolute inset-0">
+        <img
+          src="/chizoma-bg-tribute.jpeg"
+          alt="Chizorma Amole"
+          className="w-full h-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-black/30" />
+      </div>
+
+      {/* Content */}
+      <div className="relative z-10 w-full max-w-xl mx-auto px-4 py-12">
+        {/* Back button */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-10"
+          initial={{ opacity: 0, x: -10 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.3 }}
         >
-          <p className="text-rose-500 text-sm uppercase tracking-[0.2em] font-medium mb-2">
-            Share Your Memory
-          </p>
-          <h2 className="font-serif text-3xl md:text-4xl font-bold mb-3">
-            Leave a Tribute
-          </h2>
-          <p className="text-muted-foreground max-w-md mx-auto">
-            Share your cherished memories, kind words, or stories about Chizoma. 
-            All tributes are reviewed before being published.
-          </p>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onBack}
+            className="mb-6 text-white hover:text-white hover:bg-white/20"
+          >
+            <ArrowLeft className="h-4 w-4 mr-1" />
+            Back to Memorial
+          </Button>
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-        >
-          <Card className="shadow-lg border-rose-100">
-            <CardContent className="pt-6">
-              <form onSubmit={handleSubmit} className="space-y-5">
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="tribute-name">Your Name *</Label>
-                    <Input
-                      id="tribute-name"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="Enter your name"
-                      required
-                      maxLength={100}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="tribute-relationship">Your Relationship</Label>
-                    <Input
-                      id="tribute-relationship"
-                      value={relationship}
-                      onChange={(e) => setRelationship(e.target.value)}
-                      placeholder="e.g. Friend, Colleague, Neighbor"
-                      maxLength={100}
-                    />
-                  </div>
+        {submitted ? (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5 }}
+          >
+            <Card className="shadow-xl border-white/20 bg-black/50 backdrop-blur-md">
+              <CardContent className="pt-8 pb-8 text-center space-y-4">
+                <div className="w-16 h-16 bg-rose-500/20 rounded-full flex items-center justify-center mx-auto">
+                  <Flower2 className="h-8 w-8 text-rose-300" />
                 </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="tribute-message">Your Tribute *</Label>
-                  <Textarea
-                    id="tribute-message"
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Share your memory, kind words, or thoughts about Chizoma..."
-                    rows={5}
-                    required
-                    maxLength={2000}
-                  />
-                  <p className="text-xs text-muted-foreground text-right">
-                    {message.length}/2000
-                  </p>
-                </div>
-
-                <Button type="submit" className="w-full" disabled={loading} size="lg">
-                  {loading ? (
-                    'Submitting...'
-                  ) : (
-                    <>
-                      <Send className="h-4 w-4 mr-2" />
-                      Submit Tribute
-                    </>
-                  )}
-                </Button>
-
-                <p className="text-xs text-muted-foreground text-center">
-                  Your tribute will be reviewed before being published. Thank you for sharing.
+                <h3 className="font-serif text-2xl font-bold text-white">Thank You</h3>
+                <p className="text-white/80 max-w-sm mx-auto">
+                  Your tribute has been submitted for review. It will appear on the memorial page once approved. 
+                  Thank you for sharing your memory of Chizorma.
                 </p>
-              </form>
-            </CardContent>
-          </Card>
-        </motion.div>
+                <Button onClick={onBack} variant="outline" className="mt-4 text-white border-white/30 hover:bg-white/10">
+                  <ArrowLeft className="h-4 w-4 mr-2" />
+                  Return to Memorial
+                </Button>
+              </CardContent>
+            </Card>
+          </motion.div>
+        ) : (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <div className="text-center mb-8">
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 }}
+              >
+                <p className="text-rose-300 text-sm uppercase tracking-[0.2em] font-medium mb-2">
+                  Share Your Memory
+                </p>
+              </motion.div>
+              <motion.h2
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 }}
+                className="font-serif text-3xl md:text-4xl font-bold mb-3 text-white"
+              >
+                Leave a Tribute
+              </motion.h2>
+              <motion.p
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+                className="text-white/80 max-w-md mx-auto"
+              >
+                Share your cherished memories, kind words, or stories about Chizorma. 
+                All tributes are reviewed before being published.
+              </motion.p>
+            </div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+            >
+              <Card className="shadow-xl border-white/20 bg-black/50 backdrop-blur-md">
+                <CardContent className="pt-6">
+                  <form onSubmit={handleSubmit} className="space-y-5">
+                    <div className="space-y-2">
+                      <Label htmlFor="tribute-name" className="text-white">Your Name *</Label>
+                      <Input
+                        id="tribute-name"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="Enter your name"
+                        required
+                        maxLength={100}
+                        className="bg-white/90 text-foreground"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="tribute-message" className="text-white">Your Tribute *</Label>
+                      <Textarea
+                        id="tribute-message"
+                        value={message}
+                        onChange={(e) => setMessage(e.target.value)}
+                        placeholder="Share your memory, kind words, or thoughts about Chizorma..."
+                        rows={6}
+                        required
+                        maxLength={2000}
+                        className="bg-white/90 text-foreground"
+                      />
+                      <p className="text-xs text-white/60 text-right">
+                        {message.length}/2000
+                      </p>
+                    </div>
+
+                    <Button type="submit" className="w-full bg-rose-500 hover:bg-rose-600 text-white" disabled={loading} size="lg">
+                      {loading ? (
+                        'Submitting...'
+                      ) : (
+                        <>
+                          <Send className="h-4 w-4 mr-2" />
+                          Submit Tribute
+                        </>
+                      )}
+                    </Button>
+
+                    <p className="text-xs text-white/60 text-center">
+                      Your tribute will be reviewed before being published. Thank you for sharing.
+                    </p>
+                  </form>
+                </CardContent>
+              </Card>
+            </motion.div>
+          </motion.div>
+        )}
       </div>
     </section>
   )
@@ -749,6 +842,10 @@ function TributeFormSection() {
 function TributesSection() {
   const [tributes, setTributes] = useState<Tribute[]>([])
   const [loading, setLoading] = useState(true)
+  const [currentIndex, setCurrentIndex] = useState(0)
+  const [direction, setDirection] = useState(0)
+  const touchStartX = useRef(0)
+  const touchEndX = useRef(0)
 
   const fetchTributes = useCallback(async () => {
     try {
@@ -768,9 +865,44 @@ function TributesSection() {
     fetchTributes()
   }, [fetchTributes])
 
+  // Auto-slide every 5 seconds
+  useEffect(() => {
+    if (tributes.length <= 1) return
+    const interval = setInterval(() => {
+      setDirection(1)
+      setCurrentIndex((prev) => (prev === tributes.length - 1 ? 0 : prev + 1))
+    }, 5000)
+    return () => clearInterval(interval)
+  }, [tributes.length])
+
+  const goToPrev = () => {
+    setDirection(-1)
+    setCurrentIndex((prev) => (prev === 0 ? tributes.length - 1 : prev - 1))
+  }
+
+  const goToNext = () => {
+    setDirection(1)
+    setCurrentIndex((prev) => (prev === tributes.length - 1 ? 0 : prev + 1))
+  }
+
+  const slideVariants = {
+    enter: (dir: number) => ({
+      x: dir > 0 ? 300 : -300,
+      opacity: 0,
+    }),
+    center: {
+      x: 0,
+      opacity: 1,
+    },
+    exit: (dir: number) => ({
+      x: dir > 0 ? -300 : 300,
+      opacity: 0,
+    }),
+  }
+
   return (
     <section className="py-16 md:py-24 bg-background">
-      <div className="max-w-5xl mx-auto px-4">
+      <div className="max-w-4xl mx-auto px-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -785,22 +917,20 @@ function TributesSection() {
             Tributes &amp; Memories
           </h2>
           <p className="text-muted-foreground max-w-md mx-auto">
-            Heartfelt words from those whose lives were touched by Chizoma.
+            Heartfelt words from those whose lives were touched by Chizorma.
           </p>
         </motion.div>
 
         {loading ? (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3].map((i) => (
-              <Card key={i} className="animate-pulse">
-                <CardContent className="pt-6">
-                  <div className="h-4 bg-muted rounded w-1/2 mb-4" />
-                  <div className="h-3 bg-muted rounded w-full mb-2" />
-                  <div className="h-3 bg-muted rounded w-5/6 mb-2" />
-                  <div className="h-3 bg-muted rounded w-4/6" />
-                </CardContent>
-              </Card>
-            ))}
+          <div className="max-w-lg mx-auto">
+            <Card className="animate-pulse">
+              <CardContent className="pt-8 pb-8">
+                <div className="h-4 bg-muted rounded w-1/3 mb-4 mx-auto" />
+                <div className="h-3 bg-muted rounded w-full mb-2" />
+                <div className="h-3 bg-muted rounded w-5/6 mb-2" />
+                <div className="h-3 bg-muted rounded w-4/6" />
+              </CardContent>
+            </Card>
           </div>
         ) : tributes.length === 0 ? (
           <div className="text-center py-12">
@@ -808,40 +938,193 @@ function TributesSection() {
             <p className="text-muted-foreground">No tributes yet. Be the first to share a memory.</p>
           </div>
         ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {tributes.map((tribute, index) => (
-              <motion.div
-                key={tribute.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: index * 0.1 }}
-              >
-                <Card className="h-full hover:shadow-md transition-shadow border-rose-50">
-                  <CardContent className="pt-6 flex flex-col h-full">
-                    <div className="flex items-start justify-between mb-3">
-                      <div>
-                        <p className="font-semibold text-foreground">{tribute.name}</p>
-                        {tribute.relationship && (
-                          <p className="text-xs text-rose-500 font-medium">
-                            {tribute.relationship}
-                          </p>
-                        )}
-                      </div>
-                      <Flower2 className="h-4 w-4 text-rose-300 flex-shrink-0 mt-1" />
-                    </div>
-                    <p className="text-sm text-muted-foreground leading-relaxed flex-1">
-                      &ldquo;{tribute.message}&rdquo;
-                    </p>
-                    <p className="text-xs text-muted-foreground/60 mt-4">
-                      {format(new Date(tribute.createdAt), 'MMMM d, yyyy')}
-                    </p>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
+          <div className="relative">
+            {/* Slider Container */}
+            <div
+              className="overflow-hidden relative max-w-xl mx-auto"
+              onTouchStart={(e) => { touchStartX.current = e.touches[0].clientX }}
+              onTouchMove={(e) => { touchEndX.current = e.touches[0].clientX }}
+              onTouchEnd={() => {
+                const diff = touchStartX.current - touchEndX.current
+                if (Math.abs(diff) > 50) {
+                  if (diff > 0) goToNext()
+                  else goToPrev()
+                }
+              }}
+            >
+              <AnimatePresence initial={false} custom={direction} mode="wait">
+                <motion.div
+                  key={currentIndex}
+                  custom={direction}
+                  variants={slideVariants}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={{ duration: 0.35, ease: 'easeInOut' }}
+                  className="w-full"
+                >
+                  <Card className="border-rose-100 shadow-md bg-white/80 backdrop-blur-sm">
+                    <CardContent className="pt-8 pb-8 px-8 text-center">
+                      <Flower2 className="h-8 w-8 text-rose-300 mx-auto mb-5" />
+                      <p className="text-base text-muted-foreground leading-relaxed mb-6 italic font-serif">
+                        &ldquo;{tributes[currentIndex].message}&rdquo;
+                      </p>
+                      <Separator className="max-w-[60px] mx-auto bg-rose-200 mb-4" />
+                      <p className="font-semibold text-foreground text-lg">
+                        {tributes[currentIndex].name}
+                      </p>
+                      <p className="text-xs text-muted-foreground/60 mt-1">
+                        {format(new Date(tributes[currentIndex].createdAt), 'MMMM d, yyyy')}
+                      </p>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+
+            {/* Navigation Arrows */}
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={goToPrev}
+              className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-2 md:-translate-x-6 rounded-full bg-white/90 shadow-lg border-rose-100 hover:bg-rose-50 z-10 h-10 w-10"
+            >
+              <ChevronLeft className="h-5 w-5 text-rose-500" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={goToNext}
+              className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-2 md:translate-x-6 rounded-full bg-white/90 shadow-lg border-rose-100 hover:bg-rose-50 z-10 h-10 w-10"
+            >
+              <ChevronRight className="h-5 w-5 text-rose-500" />
+            </Button>
+
+            {/* Dots Indicator */}
+            {tributes.length > 1 && (
+              <div className="flex items-center justify-center gap-2 mt-6">
+                {tributes.map((_, index) => (
+                  <button
+                    key={index}
+                    onClick={() => {
+                      setDirection(index > currentIndex ? 1 : -1)
+                      setCurrentIndex(index)
+                    }}
+                    className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
+                      index === currentIndex
+                        ? 'bg-rose-500 w-6'
+                        : 'bg-rose-200 hover:bg-rose-300'
+                    }`}
+                    aria-label={`Go to tribute ${index + 1}`}
+                  />
+                ))}
+              </div>
+            )}
+
+            {/* Counter */}
+            <p className="text-center text-xs text-muted-foreground/60 mt-3">
+              {currentIndex + 1} of {tributes.length}
+            </p>
           </div>
         )}
+      </div>
+    </section>
+  )
+}
+
+// ==================== FAMILY TRIBUTE SECTION ====================
+function FamilyTributeSection() {
+  return (
+    <section className="py-16 md:py-24 bg-muted/30">
+      <div className="max-w-5xl mx-auto px-4">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          className="text-center mb-12"
+        >
+          <p className="text-rose-500 text-sm uppercase tracking-[0.2em] font-medium mb-2">
+            From the Family
+          </p>
+          <h2 className="font-serif text-3xl md:text-4xl font-bold mb-3">
+            Tribute from the Family
+          </h2>
+        </motion.div>
+
+        <div className="grid md:grid-cols-5 gap-8 items-center">
+          {/* Image */}
+          <motion.div
+            initial={{ opacity: 0, x: -30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="md:col-span-2 flex justify-center"
+          >
+            <div className="relative">
+              <div className="w-64 h-80 md:w-72 md:h-96 rounded-2xl overflow-hidden shadow-2xl">
+                <img
+                  src="/chizorma-family.jpeg"
+                  alt="Chizorma Amole"
+                  className="w-full h-full object-cover object-top"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+              </div>
+              {/* Decorative frame */}
+              <div className="absolute -top-3 -left-3 w-14 h-14 border-t-2 border-l-2 border-rose-300/50 rounded-tl-2xl" />
+              <div className="absolute -bottom-3 -right-3 w-14 h-14 border-b-2 border-r-2 border-rose-300/50 rounded-br-2xl" />
+              {/* Floating flower */}
+              <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 bg-white rounded-full p-2 shadow-lg">
+                <Flower2 className="h-5 w-5 text-rose-400" />
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Text */}
+          <motion.div
+            initial={{ opacity: 0, x: 30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="md:col-span-3"
+          >
+            <Card className="border-rose-100/50 shadow-lg bg-white/70 backdrop-blur-sm">
+              <CardContent className="pt-8 pb-8 px-6 md:px-8 space-y-5">
+                <p className="text-muted-foreground leading-relaxed">
+                  In loving memory of our beloved sister, today we remember a beautiful soul who left us far too soon. 
+                  Words cannot fully express the sorrow of saying our final farewell to you. She fought with belief, 
+                  courage, and strength to live, but God chose to give her wings.
+                </p>
+                <p className="text-muted-foreground leading-relaxed">
+                  Though her journey ended too early, the memories she created, the love she gave, and the peace she 
+                  brought will remain forever in our hearts.
+                </p>
+                <p className="text-muted-foreground leading-relaxed">
+                  My sister, Chizorma, was the bedrock of our family. She was the firstborn and always brought peace 
+                  and togetherness, teaching us the importance of kindness.
+                </p>
+                <p className="text-muted-foreground leading-relaxed">
+                  Her journey was an inspiration to everyone who knew her, and she had the remarkable ability to uplift 
+                  those around her. She had a unique gift for listening, offering encouragement, and carrying other 
+                  people&apos;s burdens as though they were her own.
+                </p>
+                <p className="text-muted-foreground leading-relaxed">
+                  Chizorma will be greatly missed by her family, her husband, her children, and all who had the 
+                  privilege to know her. We are grateful for the time we shared and the bond that death can never 
+                  separate. Even while she is gone, we will not forget her voice in our head and she will always be 
+                  our guiding light.
+                </p>
+                <Separator className="bg-rose-200/50" />
+                <p className="text-muted-foreground leading-relaxed font-serif italic">
+                  She was a leader, a role model, and my source of comfort.
+                </p>
+                <p className="text-rose-500 font-serif font-semibold text-lg">
+                  Rest in peace and May your spirit continue to live in all of us who loved you.
+                </p>
+              </CardContent>
+            </Card>
+          </motion.div>
+        </div>
       </div>
     </section>
   )
@@ -1057,11 +1340,6 @@ function AdminDashboard({ isLoggedIn, onLogout }: { isLoggedIn: boolean; onLogou
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
                           <p className="font-semibold">{tribute.name}</p>
-                          {tribute.relationship && (
-                            <Badge variant="outline" className="text-xs">
-                              {tribute.relationship}
-                            </Badge>
-                          )}
                           <StatusBadge status={tribute.status} />
                         </div>
                         <p className="text-sm text-muted-foreground leading-relaxed mt-2">

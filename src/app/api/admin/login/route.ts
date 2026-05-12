@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import { createSession } from '@/lib/auth'
 import { cookies } from 'next/headers'
 
 export async function POST(request: NextRequest) {
@@ -25,11 +26,10 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Create a simple session token
-    const sessionToken = Buffer.from(`${username}:${Date.now()}`).toString('base64')
+    const token = createSession(admin.username)
 
     const cookieStore = await cookies()
-    cookieStore.set('admin_session', sessionToken, {
+    cookieStore.set('admin_session', token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
@@ -39,6 +39,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
+      token,
       admin: { username: admin.username },
     })
   } catch (error) {

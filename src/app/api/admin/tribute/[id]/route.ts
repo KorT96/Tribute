@@ -1,21 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import { verifySession } from '@/lib/auth'
 import { cookies } from 'next/headers'
 
-// Helper to verify admin session
-async function verifyAdmin(request: NextRequest) {
+// Helper to verify admin session using JWT
+async function verifyAdmin() {
   const cookieStore = await cookies()
   const session = cookieStore.get('admin_session')
   if (!session?.value) return false
-
-  try {
-    const decoded = Buffer.from(session.value, 'base64').toString()
-    const [username] = decoded.split(':')
-    const admin = await db.admin.findUnique({ where: { username } })
-    return !!admin
-  } catch {
-    return false
-  }
+  return verifySession(session.value) !== null
 }
 
 // PATCH /api/admin/tribute/[id] - Approve or reject a tribute
@@ -24,7 +17,7 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const isAdmin = await verifyAdmin(request)
+    const isAdmin = await verifyAdmin()
     if (!isAdmin) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
@@ -61,7 +54,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const isAdmin = await verifyAdmin(request)
+    const isAdmin = await verifyAdmin()
     if (!isAdmin) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }

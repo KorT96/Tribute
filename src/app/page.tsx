@@ -841,11 +841,9 @@ function TributeFormPage({ onBack }: { onBack: () => void }) {
 
 // ==================== GALLERY SECTION ====================
 const galleryImages = [
-  { src: '/gallery-1.jpeg', alt: 'Chizorma Amole' },
   { src: '/gallery-2.jpeg', alt: 'Chizorma Amole' },
   { src: '/gallery-3.jpeg', alt: 'Chizorma Amole' },
   { src: '/gallery-4.jpeg', alt: 'Chizorma Amole' },
-  { src: '/chizorma-family.jpeg', alt: 'Chizorma Amole with family' },
 ]
 
 function GallerySection() {

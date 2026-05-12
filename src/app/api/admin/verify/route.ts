@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { db } from '@/lib/db'
+import { verifySession } from '@/lib/auth'
 import { cookies } from 'next/headers'
 
 export async function GET(request: NextRequest) {
@@ -10,15 +10,15 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ authenticated: false }, { status: 401 })
     }
 
-    const decoded = Buffer.from(session.value, 'base64').toString()
-    const [username] = decoded.split(':')
-    const admin = await db.admin.findUnique({ where: { username } })
-
-    if (!admin) {
+    const payload = verifySession(session.value)
+    if (!payload) {
       return NextResponse.json({ authenticated: false }, { status: 401 })
     }
 
-    return NextResponse.json({ authenticated: true, admin: { username: admin.username } })
+    return NextResponse.json({
+      authenticated: true,
+      admin: { username: payload.username },
+    })
   } catch {
     return NextResponse.json({ authenticated: false }, { status: 401 })
   }

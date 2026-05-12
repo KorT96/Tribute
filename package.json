@@ -80,14 +80,20 @@
     "zod": "^4.0.2",
     "zustand": "^5.0.6"
   },
+  "prisma": {
+    "seed": "ts-node prisma/seed.ts"
+  },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
+    "@types/bcrypt": "^5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "bcrypt": "^5",
     "bun-types": "^1.3.4",
     "eslint": "^9",
     "eslint-config-next": "^16.1.1",
     "tailwindcss": "^4",
+    "ts-node": "^10",
     "tw-animate-css": "^1.3.5",
     "typescript": "^5"
   }

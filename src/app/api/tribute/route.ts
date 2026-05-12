@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import { checkRateLimit } from '@/lib/rateLimit'
+
+const RATE_LIMIT_MAX = 5
+const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000 // 1 hour
 
 // GET /api/tribute - Get all approved tributes (public)
 export async function GET() {
@@ -21,12 +25,32 @@ export async function GET() {
 // POST /api/tribute - Submit a new tribute (public, creates PENDING)
 export async function POST(request: NextRequest) {
   try {
+    // Resolve client IP for rate limiting
+    const ip =
+      request.headers.get('x-forwarded-for')?.split(',')[0].trim() ??
+      request.headers.get('x-real-ip') ??
+      'unknown'
+
+    if (!checkRateLimit(ip, RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_MS)) {
+      return NextResponse.json(
+        { error: 'Too many submissions. Please try again later.' },
+        { status: 429 }
+      )
+    }
+
     const body = await request.json()
     const { name, message } = body
 
     if (!name || !message) {
       return NextResponse.json(
         { error: 'Name and message are required' },
+        { status: 400 }
+      )
+    }
+
+    if (name.length > 100) {
+      return NextResponse.json(
+        { error: 'Name must be 100 characters or fewer' },
         { status: 400 }
       )
     }

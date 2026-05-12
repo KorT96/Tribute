@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { cookies } from 'next/headers'
+import bcrypt from 'bcrypt'
 
 export async function POST(request: NextRequest) {
   try {
@@ -18,7 +19,9 @@ export async function POST(request: NextRequest) {
       where: { username },
     })
 
-    if (!admin || admin.password !== password) {
+    const passwordMatch = admin ? await bcrypt.compare(password, admin.password) : false
+
+    if (!admin || !passwordMatch) {
       return NextResponse.json(
         { error: 'Invalid credentials' },
         { status: 401 }

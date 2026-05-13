@@ -1027,7 +1027,7 @@ function TributesSection() {
     const interval = setInterval(() => {
       setDirection(1)
       setCurrentIndex((prev) => (prev === tributes.length - 1 ? 0 : prev + 1))
-    }, 5000)
+    }, 60000)
     return () => clearInterval(interval)
   }, [tributes.length])
 

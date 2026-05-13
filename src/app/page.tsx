@@ -1021,7 +1021,7 @@ function TributesSection() {
     fetchTributes()
   }, [fetchTributes])
 
-  // Auto-slide every 5 seconds
+  // Auto-slide every 60 seconds
   useEffect(() => {
     if (tributes.length <= 1) return
     const interval = setInterval(() => {
